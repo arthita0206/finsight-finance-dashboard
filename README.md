@@ -135,14 +135,6 @@ Derived metrics such as totals, monthly summaries, chart data, and insights are 
 - `localStorage` is the primary persistence layer for transactions, role, and theme
 - No authentication, API, or backend integration is included by design
 
-## Screenshots
-
-Add screenshots here before submission:
-
-- `Dashboard overview`
-- `Transactions management`
-- `Dark mode view`
-- `Mobile responsive layout`
 
 ## Why This Matches the Internship Assignment
 
