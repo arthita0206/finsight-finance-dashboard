@@ -1,0 +1,31 @@
+import ModalShell from './ModalShell';
+
+function DeleteConfirmModal({ isOpen, onClose, onConfirm, transaction }) {
+  return (
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Delete transaction"
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="btn-secondary">
+            Cancel
+          </button>
+          <button type="button" onClick={onConfirm} className="btn-danger">
+            Delete
+          </button>
+        </>
+      }
+    >
+      <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+        This will permanently remove{' '}
+        <span className="font-semibold text-slate-900 dark:text-white">
+          {transaction?.description}
+        </span>{' '}
+        from the local dashboard data.
+      </p>
+    </ModalShell>
+  );
+}
+
+export default DeleteConfirmModal;
