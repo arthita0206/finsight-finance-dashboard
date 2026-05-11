@@ -36,12 +36,22 @@ function AmountCell({ type, amount }) {
 
 function TransactionTable({
   transactions,
-  role,
   onEditTransaction,
   onDeleteTransaction,
   onAddTransaction,
   hasActiveFilters,
+  isLoadingTransactions = false,
 }) {
+  if (isLoadingTransactions) {
+    return (
+      <EmptyState
+        title="Loading transactions"
+        description="We're fetching your personal finance activity from your secure workspace."
+        compact
+      />
+    );
+  }
+
   if (!transactions.length) {
     return (
       <EmptyState
@@ -49,10 +59,10 @@ function TransactionTable({
         description={
           hasActiveFilters
             ? 'Try adjusting your search, filters, or sort selection to reveal more results.'
-            : 'Create your first transaction to populate the dashboard and charts.'
+            : 'Start by adding your first income or expense to build your dashboard.'
         }
         action={
-          role === 'Admin' && !hasActiveFilters ? (
+          !hasActiveFilters ? (
             <button type="button" onClick={onAddTransaction} className="btn-primary">
               Add your first transaction
             </button>
@@ -74,7 +84,7 @@ function TransactionTable({
               <th className="px-5 py-4">Type</th>
               <th className="px-5 py-4">Status</th>
               <th className="px-5 py-4">Amount</th>
-              {role === 'Admin' ? <th className="px-5 py-4 text-right">Actions</th> : null}
+              <th className="px-5 py-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 bg-white/95 dark:divide-zinc-800 dark:bg-zinc-950/30">
@@ -103,28 +113,26 @@ function TransactionTable({
                 <td className="px-5 py-4">
                   <AmountCell type={transaction.type} amount={transaction.amount} />
                 </td>
-                {role === 'Admin' ? (
-                  <td className="px-5 py-4">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onEditTransaction(transaction)}
-                        className="rounded-xl border border-zinc-200 p-2 text-zinc-500 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
-                        aria-label={`Edit ${transaction.description}`}
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteTransaction(transaction)}
-                        className="rounded-xl border border-zinc-200 p-2 text-zinc-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
-                        aria-label={`Delete ${transaction.description}`}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </td>
-                ) : null}
+                <td className="px-5 py-4">
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onEditTransaction(transaction)}
+                      className="rounded-xl border border-zinc-200 p-2 text-zinc-500 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                      aria-label={`Edit ${transaction.description}`}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteTransaction(transaction)}
+                      className="rounded-xl border border-zinc-200 p-2 text-zinc-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
+                      aria-label={`Delete ${transaction.description}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -154,26 +162,24 @@ function TransactionTable({
               </span>
             </div>
 
-            {role === 'Admin' ? (
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => onEditTransaction(transaction)}
-                  className="btn-secondary flex-1"
-                >
-                  <Pencil size={16} />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDeleteTransaction(transaction)}
-                  className="btn-secondary flex-1 text-rose-600 hover:text-rose-700 dark:text-rose-300"
-                >
-                  <Trash2 size={16} />
-                  Delete
-                </button>
-              </div>
-            ) : null}
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => onEditTransaction(transaction)}
+                className="btn-secondary flex-1"
+              >
+                <Pencil size={16} />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteTransaction(transaction)}
+                className="btn-secondary flex-1 text-rose-600 hover:text-rose-700 dark:text-rose-300"
+              >
+                <Trash2 size={16} />
+                Delete
+              </button>
+            </div>
           </div>
         ))}
       </div>

@@ -11,7 +11,13 @@ const initialFormState = {
   status: 'completed',
 };
 
-function TransactionFormModal({ isOpen, onClose, onSubmit, transaction }) {
+function TransactionFormModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  transaction,
+  isSubmitting = false,
+}) {
   const [formState, setFormState] = useState(initialFormState);
   const [errors, setErrors] = useState({});
 
@@ -83,8 +89,19 @@ function TransactionFormModal({ isOpen, onClose, onSubmit, transaction }) {
           <button type="button" onClick={onClose} className="btn-secondary">
             Cancel
           </button>
-          <button type="submit" form="transaction-form" className="btn-primary">
-            {transaction ? 'Save changes' : 'Create transaction'}
+          <button
+            type="submit"
+            form="transaction-form"
+            className="btn-primary"
+            disabled={isSubmitting}
+          >
+            {isSubmitting
+              ? transaction
+                ? 'Saving...'
+                : 'Creating...'
+              : transaction
+                ? 'Save changes'
+                : 'Create transaction'}
           </button>
         </>
       }
@@ -118,7 +135,7 @@ function TransactionFormModal({ isOpen, onClose, onSubmit, transaction }) {
               value={formState.amount}
               onChange={(event) => handleChange('amount', event.target.value)}
               className="control"
-              placeholder="₹0"
+              placeholder={'\u20b90'}
             />
             {errors.amount ? (
               <p className="mt-1 text-sm text-rose-500">{errors.amount}</p>

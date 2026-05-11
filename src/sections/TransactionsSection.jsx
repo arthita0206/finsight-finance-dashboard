@@ -6,7 +6,6 @@ import TransactionTable from '../components/TransactionTable';
 function TransactionsSection({
   transactions,
   allTransactions,
-  role,
   searchQuery,
   onSearchQueryChange,
   filters,
@@ -14,6 +13,7 @@ function TransactionsSection({
   sortOption,
   onSortChange,
   categoryOptions,
+  isLoadingTransactions,
   onAddTransaction,
   onEditTransaction,
   onDeleteTransaction,
@@ -32,18 +32,16 @@ function TransactionsSection({
             Search, filter, and manage your activity
           </h2>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Viewer mode is read-only. Switch to Admin to add, edit, or delete transactions.
+            Add, update, or remove transactions as your financial activity changes.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-3">
           <ExportButton transactions={allTransactions} />
-          {role === 'Admin' ? (
-            <button type="button" onClick={onAddTransaction} className="btn-primary">
-              <Plus size={16} />
-              Add Transaction
-            </button>
-          ) : null}
+          <button type="button" onClick={onAddTransaction} className="btn-primary">
+            <Plus size={16} />
+            Add Transaction
+          </button>
         </div>
       </div>
 
@@ -60,11 +58,11 @@ function TransactionsSection({
 
         <TransactionTable
           transactions={transactions}
-          role={role}
           onEditTransaction={onEditTransaction}
           onDeleteTransaction={onDeleteTransaction}
           onAddTransaction={onAddTransaction}
           hasActiveFilters={hasActiveFilters}
+          isLoadingTransactions={isLoadingTransactions}
         />
       </div>
     </section>

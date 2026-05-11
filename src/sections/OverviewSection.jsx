@@ -4,7 +4,11 @@ import QuickStatChips from '../components/QuickStatChips';
 import MonthlyBudgetCard from '../components/MonthlyBudgetCard';
 import { formatCurrency, formatPercent } from '../utils/formatters';
 
-function OverviewSection({ overview }) {
+function OverviewSection({
+  overview,
+  monthlyTarget,
+  onSaveMonthlyTarget,
+}) {
   const cards = [
     {
       title: 'Total Balance',
@@ -58,7 +62,11 @@ function OverviewSection({ overview }) {
           ))}
         </div>
 
-        <MonthlyBudgetCard overview={overview} />
+        <MonthlyBudgetCard
+          overview={overview}
+          monthlyTarget={monthlyTarget}
+          onSaveTarget={onSaveMonthlyTarget}
+        />
       </div>
     </section>
   );

@@ -26,6 +26,4 @@ export const transactionCategories = [
   'Healthcare',
 ];
 
-export const roleOptions = ['Viewer', 'Admin'];
-
 export const statusOptions = ['completed', 'pending'];

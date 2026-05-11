@@ -1,7 +1,7 @@
 import { categoryColors } from './constants';
 import { formatCurrency, formatMonth } from './formatters';
 
-export function calculateOverview(transactions) {
+export function calculateOverview(transactions, monthlyTarget = 0) {
   const totalIncome = transactions
     .filter((transaction) => transaction.type === 'income')
     .reduce((total, transaction) => total + Number(transaction.amount), 0);
@@ -12,7 +12,7 @@ export function calculateOverview(transactions) {
 
   const totalBalance = totalIncome - totalExpenses;
   const savingsRate = totalIncome ? (totalBalance / totalIncome) * 100 : 0;
-  const monthlyBudget = 90000;
+  const monthlyBudget = Math.max(0, Number(monthlyTarget) || 0);
   const budgetUsage = monthlyBudget ? Math.min((totalExpenses / monthlyBudget) * 100, 100) : 0;
 
   return {

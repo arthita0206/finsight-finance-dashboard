@@ -30,7 +30,18 @@ const defaultFilters = {
 };
 
 function App() {
-  const { transactions, role, dispatch } = useDashboard();
+  const {
+    transactions,
+    monthlyTarget,
+    addTransaction,
+    editTransaction,
+    removeTransaction,
+    setMonthlyTarget,
+    isLoadingTransactions,
+    transactionError,
+    transactionSuccess,
+    clearTransactionMessages,
+  } = useDashboard();
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState(defaultFilters);
   const [sortOption, setSortOption] = useState('date-desc');
@@ -38,6 +49,8 @@ function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [transactionToDelete, setTransactionToDelete] = useState(null);
+  const [isSavingTransaction, setIsSavingTransaction] = useState(false);
+  const [isDeletingTransaction, setIsDeletingTransaction] = useState(false);
 
   const categoryOptions = useMemo(() => {
     const categories = new Set(transactions.map((transaction) => transaction.category));
@@ -49,7 +62,10 @@ function App() {
     [transactions, searchQuery, filters, sortOption]
   );
 
-  const overview = useMemo(() => calculateOverview(transactions), [transactions]);
+  const overview = useMemo(
+    () => calculateOverview(transactions, monthlyTarget),
+    [monthlyTarget, transactions]
+  );
   const monthlySummary = useMemo(() => buildMonthlySummary(transactions), [transactions]);
   const categoryBreakdown = useMemo(
     () => buildCategoryBreakdown(transactions),
@@ -72,26 +88,35 @@ function App() {
     setIsFormOpen(false);
   };
 
-  const handleSubmitTransaction = (payload) => {
+  const handleSubmitTransaction = async (payload) => {
+    setIsSavingTransaction(true);
+    let result;
+
     if (editingTransaction) {
-      dispatch({
-        type: 'UPDATE_TRANSACTION',
-        payload: { ...editingTransaction, ...payload },
-      });
+      result = await editTransaction({ ...editingTransaction, ...payload });
     } else {
-      dispatch({ type: 'ADD_TRANSACTION', payload });
+      result = await addTransaction(payload);
     }
 
-    handleCloseForm();
+    setIsSavingTransaction(false);
+
+    if (!result?.error) {
+      handleCloseForm();
+    }
   };
 
-  const handleDeleteTransaction = () => {
+  const handleDeleteTransaction = async () => {
     if (!transactionToDelete) {
       return;
     }
 
-    dispatch({ type: 'DELETE_TRANSACTION', payload: transactionToDelete.id });
-    setTransactionToDelete(null);
+    setIsDeletingTransaction(true);
+    const result = await removeTransaction(transactionToDelete.id);
+    setIsDeletingTransaction(false);
+
+    if (!result?.error) {
+      setTransactionToDelete(null);
+    }
   };
 
   return (
@@ -105,14 +130,47 @@ function App() {
 
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
           <Topbar
-            role={role}
             onMenuClick={() => setIsSidebarOpen(true)}
             onCreateTransaction={handleOpenCreate}
           />
 
           <main className="flex-1 px-4 pb-8 pt-4 sm:px-6 lg:px-8">
             <div className="space-y-8">
-              <OverviewSection overview={overview} />
+              {transactionError ? (
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+                  <div className="flex items-center justify-between gap-4">
+                    <span>{transactionError}</span>
+                    <button
+                      type="button"
+                      onClick={clearTransactionMessages}
+                      className="text-xs font-semibold uppercase tracking-[0.18em]"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {transactionSuccess ? (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                  <div className="flex items-center justify-between gap-4">
+                    <span>{transactionSuccess}</span>
+                    <button
+                      type="button"
+                      onClick={clearTransactionMessages}
+                      className="text-xs font-semibold uppercase tracking-[0.18em]"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              <OverviewSection
+                overview={overview}
+                monthlyTarget={monthlyTarget}
+                onSaveMonthlyTarget={setMonthlyTarget}
+              />
 
               <ChartsSection
                 monthlySummary={monthlySummary}
@@ -124,7 +182,6 @@ function App() {
               <TransactionsSection
                 transactions={visibleTransactions}
                 allTransactions={transactions}
-                role={role}
                 searchQuery={searchQuery}
                 onSearchQueryChange={setSearchQuery}
                 filters={filters}
@@ -132,6 +189,7 @@ function App() {
                 sortOption={sortOption}
                 onSortChange={setSortOption}
                 categoryOptions={categoryOptions}
+                isLoadingTransactions={isLoadingTransactions}
                 onAddTransaction={handleOpenCreate}
                 onEditTransaction={handleOpenEdit}
                 onDeleteTransaction={setTransactionToDelete}
@@ -146,6 +204,7 @@ function App() {
         onClose={handleCloseForm}
         onSubmit={handleSubmitTransaction}
         transaction={editingTransaction}
+        isSubmitting={isSavingTransaction}
       />
 
       <DeleteConfirmModal
@@ -153,6 +212,7 @@ function App() {
         transaction={transactionToDelete}
         onClose={() => setTransactionToDelete(null)}
         onConfirm={handleDeleteTransaction}
+        isDeleting={isDeletingTransaction}
       />
     </div>
   );

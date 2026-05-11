@@ -1,6 +1,12 @@
 import ModalShell from './ModalShell';
 
-function DeleteConfirmModal({ isOpen, onClose, onConfirm, transaction }) {
+function DeleteConfirmModal({
+  isOpen,
+  onClose,
+  onConfirm,
+  transaction,
+  isDeleting = false,
+}) {
   return (
     <ModalShell
       isOpen={isOpen}
@@ -11,8 +17,8 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm, transaction }) {
           <button type="button" onClick={onClose} className="btn-secondary">
             Cancel
           </button>
-          <button type="button" onClick={onConfirm} className="btn-danger">
-            Delete
+          <button type="button" onClick={onConfirm} className="btn-danger" disabled={isDeleting}>
+            {isDeleting ? 'Deleting...' : 'Delete'}
           </button>
         </>
       }
@@ -22,7 +28,7 @@ function DeleteConfirmModal({ isOpen, onClose, onConfirm, transaction }) {
         <span className="font-semibold text-slate-900 dark:text-white">
           {transaction?.description}
         </span>{' '}
-        from the local dashboard data.
+        from your finance history.
       </p>
     </ModalShell>
   );

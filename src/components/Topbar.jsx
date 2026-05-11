@@ -1,10 +1,11 @@
-import { Menu, Plus } from 'lucide-react';
-import RoleSwitcher from './RoleSwitcher';
+import { LogOut, Menu, Plus, UserCircle2 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import { useDashboard } from '../context/DashboardContext';
+import { useAuth } from '../hooks/useAuth';
 
-function Topbar({ role, onMenuClick, onCreateTransaction }) {
+function Topbar({ onMenuClick, onCreateTransaction }) {
   const { transactions } = useDashboard();
+  const { user, signOut } = useAuth();
 
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200/80 bg-stone-100/90 px-4 py-4 backdrop-blur-xl dark:border-zinc-800/90 dark:bg-zinc-950/85 sm:px-6 lg:px-8">
@@ -27,20 +28,34 @@ function Topbar({ role, onMenuClick, onCreateTransaction }) {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+            <span className="rounded-xl bg-zinc-100 p-2 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+              <UserCircle2 size={16} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                Signed in
+              </p>
+              <p className="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+                {user?.email}
+              </p>
+            </div>
+          </div>
           <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
             <span className="font-semibold text-slate-900 dark:text-white">
               {transactions.length}
             </span>{' '}
             transactions tracked
           </div>
-          <RoleSwitcher role={role} />
           <ThemeToggle />
-          {role === 'Admin' && (
-            <button type="button" onClick={onCreateTransaction} className="btn-primary">
-              <Plus size={16} />
-              Add Transaction
-            </button>
-          )}
+          <button type="button" onClick={onCreateTransaction} className="btn-primary">
+            <Plus size={16} />
+            Add Transaction
+          </button>
+          <button type="button" onClick={signOut} className="btn-secondary">
+            <LogOut size={16} />
+            Logout
+          </button>
         </div>
       </div>
     </header>

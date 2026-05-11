@@ -1,28 +1,18 @@
 # FinSight Dashboard
 
-FinSight Dashboard is a frontend-only finance dashboard built for an internship screening assignment. It focuses on a polished, realistic dashboard experience with reusable React components, responsive design, role-based UI simulation, interactive charts, local persistence, and thoughtful empty states.
+FinSight Dashboard is a React + Vite finance dashboard upgraded with Supabase Authentication so it behaves more like a real SaaS product instead of a frontend-only assignment.
 
-## Overview
+## What This Version Adds
 
-The app helps users monitor income, expenses, balance trends, and spending behavior through a clean SaaS-style interface. It uses realistic mock transaction data across multiple months and keeps the experience entirely on the frontend with `localStorage`.
-
-## Features
-
-- Responsive dashboard layout with desktop sidebar and mobile slide-over navigation
-- Overview summary cards for balance, income, expenses, and savings rate
-- Recharts visualizations for monthly trends, balance movement, and category breakdown
-- Insights section with derived financial observations
-- Search, filter, and sort support for transactions
-- Desktop transaction table and mobile card layout
-- Frontend-only role switching between `Viewer` and `Admin`
-- Admin actions for adding, editing, and deleting transactions
-- Transaction form modal with validation
-- Delete confirmation modal
-- CSV export for transaction data
-- Dark mode toggle with persisted theme preference
-- `localStorage` persistence for transactions, role, and theme
-- Graceful empty states for missing data and no-result filters
-- Reusable components and utility-driven derived metrics
+- Supabase email/password authentication
+- Login page
+- Signup page
+- Protected dashboard route
+- Redirects for authenticated and unauthenticated users
+- Persistent auth sessions across refreshes
+- Auth context and route guards
+- Logged-in user email in the dashboard topbar
+- Logout flow
 
 ## Tech Stack
 
@@ -30,58 +20,85 @@ The app helps users monitor income, expenses, balance trends, and spending behav
 - JavaScript
 - Vite
 - Tailwind CSS
+- React Router DOM
 - Recharts
 - Lucide React
+- Supabase Auth (`@supabase/supabase-js`)
 
-## Folder Structure
+## Project Structure
 
 ```text
-finsight-dashboard/
-├── index.html
-├── package.json
-├── postcss.config.js
-├── tailwind.config.js
-├── vite.config.js
-├── README.md
-└── src/
-    ├── App.jsx
-    ├── index.css
-    ├── main.jsx
-    ├── components/
-    │   ├── CategoryBadge.jsx
-    │   ├── ChartCard.jsx
-    │   ├── DeleteConfirmModal.jsx
-    │   ├── EmptyState.jsx
-    │   ├── ExportButton.jsx
-    │   ├── InsightCard.jsx
-    │   ├── ModalShell.jsx
-    │   ├── MonthlyBudgetCard.jsx
-    │   ├── QuickStatChips.jsx
-    │   ├── RoleSwitcher.jsx
-    │   ├── Sidebar.jsx
-    │   ├── SummaryCard.jsx
-    │   ├── ThemeToggle.jsx
-    │   ├── Topbar.jsx
-    │   ├── TransactionFilters.jsx
-    │   ├── TransactionFormModal.jsx
-    │   └── TransactionTable.jsx
-    ├── context/
-    │   └── DashboardContext.jsx
-    ├── data/
-    │   └── mockTransactions.js
-    ├── sections/
-    │   ├── ChartsSection.jsx
-    │   ├── InsightsSection.jsx
-    │   ├── OverviewSection.jsx
-    │   └── TransactionsSection.jsx
-    └── utils/
-        ├── constants.js
-        ├── dashboard.js
-        ├── formatters.js
-        └── storage.js
+src/
+├── components/
+│   ├── AuthShell.jsx
+│   ├── ScreenLoader.jsx
+│   ├── Sidebar.jsx
+│   ├── Topbar.jsx
+│   └── ...
+├── context/
+│   ├── AuthContext.jsx
+│   └── DashboardContext.jsx
+├── hooks/
+│   └── useAuth.js
+├── pages/
+│   ├── LoginPage.jsx
+│   └── SignupPage.jsx
+├── routes/
+│   ├── AppRoutes.jsx
+│   ├── ProtectedRoute.jsx
+│   └── PublicRoute.jsx
+├── services/
+│   └── supabase.js
+├── sections/
+├── utils/
+├── App.jsx
+├── index.css
+└── main.jsx
 ```
 
-## Setup Instructions
+## Required Install Commands
+
+Run these in the project root:
+
+```bash
+npm install
+npm install react-router-dom @supabase/supabase-js
+```
+
+If you prefer a single command:
+
+```bash
+npm install react-router-dom @supabase/supabase-js
+```
+
+## Supabase Setup
+
+1. Go to [Supabase](https://supabase.com/) and create a new project.
+2. Open your Supabase project dashboard.
+3. Go to `Project Settings` -> `API`.
+4. Copy:
+   - `Project URL`
+   - `anon public key`
+5. In Supabase, go to `Authentication` -> `Providers`.
+6. Make sure `Email` provider is enabled.
+7. In `Authentication` -> `URL Configuration`, add your local and production URLs:
+   - Local: `http://localhost:5173`
+   - Production: your Vercel domain
+
+## Environment Variables
+
+Create a `.env` file in the project root:
+
+```bash
+VITE_SUPABASE_URL=https://your-project-id.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+A sample file is included at:
+
+- [`.env.example`](C:\Users\Arthita\Desktop\coding\finance dashboard\.env.example)
+
+## Run Locally
 
 1. Install dependencies:
 
@@ -89,57 +106,82 @@ finsight-dashboard/
 npm install
 ```
 
-2. Start the development server:
+2. Add your `.env` file.
+
+3. Start the dev server:
 
 ```bash
 npm run dev
 ```
 
-3. Build for production:
+4. Open:
 
-```bash
-npm run build
+```text
+http://localhost:5173
 ```
 
-## Role Switching
+## Authentication Flow
 
-- `Viewer`: can view all dashboard data, charts, insights, and transactions
-- `Admin`: can add, edit, and delete transactions through the UI
+- `/login` and `/signup` are public routes
+- `/` is protected
+- If no session exists, users are redirected to `/login`
+- If a session already exists, users are redirected away from auth pages
+- Supabase persists the session across refreshes
+- The dashboard topbar shows the logged-in email and a logout button
 
-This is a frontend-only simulation with no authentication or backend. The selected role is stored in `localStorage` so the demo state persists across refreshes.
+## Dashboard Functionality Preserved
 
-## State Management
+The following existing features remain intact:
 
-The app uses `React Context + useReducer` for shared dashboard state:
+- Overview cards
+- Charts
+- Insights
+- Transaction filters
+- Add/edit/delete transaction flows
+- Local transaction persistence
+- Role switcher (`Viewer` / `Admin`)
+- Dark modern dashboard styling
 
-- `transactions`
-- `role`
-- `theme`
+## Redeploy on Vercel
 
-Local UI state is managed with hooks in `App.jsx` for:
+1. Push the updated project to your Git repository.
+2. Open your Vercel project.
+3. Go to `Settings` -> `Environment Variables`.
+4. Add:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+5. Redeploy the project.
 
-- search query
-- transaction filters
-- sort option
-- sidebar visibility
-- add/edit modal state
-- delete confirmation state
+If you use the Vercel CLI:
 
-Derived metrics such as totals, monthly summaries, chart data, and insights are computed through reusable utility functions in `src/utils/dashboard.js`.
+```bash
+vercel --prod
+```
 
-## Assumptions Made
+## Files Added
 
-- Currency is displayed in USD for consistency in the UI
-- Monthly budget progress uses a sample static budget target for demonstration
-- Mock data is intentionally realistic and spans several months for more meaningful charts
-- `localStorage` is the primary persistence layer for transactions, role, and theme
-- No authentication, API, or backend integration is included by design
+- [src/services/supabase.js](C:\Users\Arthita\Desktop\coding\finance dashboard\src\services\supabase.js)
+- [src/context/AuthContext.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\context\AuthContext.jsx)
+- [src/hooks/useAuth.js](C:\Users\Arthita\Desktop\coding\finance dashboard\src\hooks\useAuth.js)
+- [src/routes/AppRoutes.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\routes\AppRoutes.jsx)
+- [src/routes/ProtectedRoute.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\routes\ProtectedRoute.jsx)
+- [src/routes/PublicRoute.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\routes\PublicRoute.jsx)
+- [src/pages/LoginPage.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\pages\LoginPage.jsx)
+- [src/pages/SignupPage.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\pages\SignupPage.jsx)
+- [src/components/AuthShell.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\components\AuthShell.jsx)
+- [src/components/ScreenLoader.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\components\ScreenLoader.jsx)
+- [`.env.example`](C:\Users\Arthita\Desktop\coding\finance dashboard\.env.example)
 
+## Files Modified
 
-## Why This Matches the Internship Assignment
+- [package.json](C:\Users\Arthita\Desktop\coding\finance dashboard\package.json)
+- [src/main.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\main.jsx)
+- [src/components/Topbar.jsx](C:\Users\Arthita\Desktop\coding\finance dashboard\src\components\Topbar.jsx)
+- [`.gitignore`](C:\Users\Arthita\Desktop\coding\finance dashboard\.gitignore)
 
-- It is fully frontend-only and uses the requested stack
-- The UI is polished, responsive, and demo-ready without being overengineered
-- The codebase is modular and organized for readability and maintainability
-- It demonstrates practical React state handling, reusable components, and utility-driven logic
-- It includes realistic dashboard workflows: insights, charts, filtering, role simulation, CRUD modals, and persistence
+## Notes
+
+- No secrets are hardcoded.
+- Supabase auth uses Vite environment variables only.
+- The auth UI is styled to match the existing dark dashboard theme.
+- The current implementation uses email/password auth only, as requested.
