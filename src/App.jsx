@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, LayoutDashboard, ReceiptText, Sparkles } from 'lucide-react';
 import { useDashboard } from './context/DashboardContext';
 import Sidebar from './components/Sidebar';
@@ -51,6 +51,18 @@ function App() {
   const [transactionToDelete, setTransactionToDelete] = useState(null);
   const [isSavingTransaction, setIsSavingTransaction] = useState(false);
   const [isDeletingTransaction, setIsDeletingTransaction] = useState(false);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return undefined;
+    }
+
+    document.body.style.overflow = isSidebarOpen ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isSidebarOpen]);
 
   const categoryOptions = useMemo(() => {
     const categories = new Set(transactions.map((transaction) => transaction.category));
@@ -126,6 +138,7 @@ function App() {
           navItems={navItems}
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
+          onCreateTransaction={handleOpenCreate}
         />
 
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
